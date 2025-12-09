@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h2>Live System Monitoring</h2>
+
+    <h3>system manufacturer: <span id="Sysmanufacturer"></span></h3>
+    <p class="info">CPU Load: <span id="cpuLoad"></span></p>
+    <br />
+    <p class="info">Memory Used:<span id="memoryUsed"></span></p>
+    <br />
+    <p class="info">Uptime: <span id="uptime"></span></p>
+    <br />
+
+    <script>
+      if (!window.eventSource) {
+        window.eventSource = new EventSource("http://localhost:5000/stream");
+
+        eventSource.onmessage = function (event) {
+          const data = JSON.parse(event.data);
+
+          document.getElementById("cpuLoad").innerText = data.cpu.currentLoad;
+          document.getElementById("memoryUsed").innerText = data.memory.used;
+          document.getElementById("uptime").innerText = data.uptime;
+          document.getElementById("Sysmanufacturer").innerText =
+            data.system.manufacturer;
+        };
+      }
+    </script>
+  </body>
+</html>
+
+
+
+

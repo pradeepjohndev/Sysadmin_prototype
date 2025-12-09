@@ -2,33 +2,91 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <title>Live System Monitoring</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <link rel="stylesheet" href="style.css" />
-    <title>Document</title>
   </head>
-  <body>
-    <h2>Live System Monitoring</h2>
 
-    <p class="info">CPU Load: <span id="cpuLoad"></span></p>
-    <br />
-    <p class="info">Memory Used:<span id="memoryUsed"></span></p>
-    <br />
-    <p class="info">Uptime: <span id="uptime"></span></p>
-    <br />
+  <body>
+    <h2 style="text-align: center;">Live System Monitoring Dashboard</h2>
+    <div class="box">
+      <h3>Static System Info</h3>
+      <p class="info">Manufacturer: <span id="manufacturer"></span></p>
+      <p class="info">Model: <span id="model"></span></p>
+      <p class="info">CPU Brand: <span id="cpuBrand"></span></p>
+      <p class="info">CPU Cores: <span id="cpuCores"></span></p>
+      <p class="info">Speed: <span id="cpuSpeed"></span></p>
+      <p class="info">Min Speed: <span id="cpuSpeedMin"></span></p>
+      <p class="info">Max Speed: <span id="cpuSpeedMax"></span></p>
+      <p class="info">Total RAM: <span id="totalRam"></span></p>
+      <p class="info">OS Platform: <span id="osPlatform"></span></p>
+      <p class="info">OS Distro: <span id="osDistro"></span></p>
+      <p class="info">OS Version: <span id="osVersion"></span></p>
+      <p class="info">MAC Address: <span id="mac"></span></p>
+    </div>
+
+    <div class="box">
+      <h3>Live Performance</h3>
+      <p class="info">CPU Load: <span id="cpuLoad"></span></p>
+      <p class="info">User Load: <span id="cpuUser"></span></p>
+      <p class="info">System Load: <span id="cpuSystem"></span></p>
+      <p class="info">CPU Idle: <span id="cpuIdle"></span></p>
+      <p class="info">CPU Temp: <span id="cpuTemp"></span></p>
+      <p class="info">Max Temp: <span id="cpuTempMax"></span></p>
+      <p class="info">Memory Used: <span id="memoryUsed"></span></p>
+      <p class="info">Memory Free: <span id="memoryFree"></span></p>
+      <p class="info">System Uptime: <span id="uptime"></span></p>
+      <p class="info">IP Address: <span id="ip"></span></p>
+    </div>
 
     <script>
-      if (!window.eventSource) {
-        window.eventSource = new EventSource("http://localhost:5000/stream");
+      async function loadStaticData() {
+        const res = await fetch("http://localhost:5000/static");
+        const result = await res.json();
+        const data = result.data;
 
-        eventSource.onmessage = function (event) {
-          const data = JSON.parse(event.data);
+        document.getElementById("manufacturer").innerText =
+          data.system.manufacturer;
+        document.getElementById("model").innerText = data.system.model;
+a
+        document.getElementById("cpuBrand").innerText = data.cpu.brand;
+        document.getElementById("cpuCores").innerText = data.cpu.cores;
+        document.getElementById("cpuSpeed").innerText = data.cpu.speed;
+        document.getElementById("cpuSpeedMin").innerText = data.cpu.speedMin;
+        document.getElementById("cpuSpeedMax").innerText = data.cpu.speedMax;
 
-          document.getElementById("cpuLoad").innerText = data.cpu.currentLoad;
-          document.getElementById("memoryUsed").innerText = data.memory.used;
-          document.getElementById("uptime").innerText = data.uptime;
-        };
+        document.getElementById("totalRam").innerText = data.memory.total;
+
+        document.getElementById("osPlatform").innerText = data.os.platform;
+        document.getElementById("osDistro").innerText = data.os.distro;
+        document.getElementById("osVersion").innerText = data.os.release;
+
+        document.getElementById("mac").innerText = data.network.mac;
       }
+
+      loadStaticData();
+
+      const eventSource = new EventSource("http://localhost:5000/stream");
+
+      eventSource.onmessage = function (event) {
+        const data = JSON.parse(event.data);
+
+        document.getElementById("cpuLoad").innerText = data.cpu.currentLoad;
+        document.getElementById("cpuUser").innerText = data.cpu.user;
+        document.getElementById("cpuSystem").innerText = data.cpu.system;
+        document.getElementById("cpuIdle").innerText = data.cpu.idle;
+
+        document.getElementById("cpuTemp").innerText =
+          data.temperature.current;
+        document.getElementById("cpuTempMax").innerText =
+          data.temperature.max;
+
+        document.getElementById("memoryUsed").innerText = data.memory.used;
+        document.getElementById("memoryFree").innerText = data.memory.free;
+
+        document.getElementById("uptime").innerText = data.uptime;
+        document.getElementById("ip").innerText = data.network.ip;
+      };
     </script>
   </body>
 </html>
